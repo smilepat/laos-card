@@ -430,20 +430,38 @@ document.querySelectorAll(".card").forEach(card => {
     return voices.find(v => v.lang.toLowerCase().replace("_", "-").startsWith(lang));
   }
 
+  // 라오어 인사는 기기에 라오어 음성이 없어도 들리도록 미리 만든 소리 파일로 튼다
+  // (audio/*.mp3 — Microsoft 라오어 음성 lo-LA-KeomanyNeural 로 만듦)
+  const laoAudio = {
+    "ສຸກສັນວັນຄຣິສມາດ": new Audio("audio/lo-merry.mp3"),
+    "ສະບາຍດີປີໃໝ່": new Audio("audio/lo-newyear.mp3")
+  };
+  Object.values(laoAudio).forEach(a => { a.preload = "auto"; });
+
+  // 휴대폰(특히 아이폰)은 누른 순간에 한 번 틀어 둔 소리만 나중에 틀 수 있어서, 누를 때 소리 없이 잠깐 틀었다 멈춘다
+  function unlockAudio() {
+    Object.values(laoAudio).forEach(a => {
+      a.muted = true;
+      const p = a.play();
+      const reset = () => { a.pause(); a.currentTime = 0; a.muted = false; };
+      if (p && p.then) p.then(reset, reset); else reset();
+    });
+  }
+
   // 카드에 적힌 글을 읽을 순서대로 모은다. 이름 칸이 비어 있으면 알맞은 말로 채운다.
   function greetingLines(card) {
     const isEn = card.classList.contains("en");
     const lines = [];
-    const laoVoice = findVoice("lo");   // 라오어 음성이 있는 컴퓨터에서만 라오어도 읽는다
+    const laoLine = el => {
+      const a = laoAudio[el.textContent.trim()];
+      if (a) lines.push({ audio: a });
+    };
 
     const title = card.querySelector(":scope > .lao");
-    if (laoVoice && title) lines.push({ text: title.textContent, lang: "lo-LA", voice: laoVoice });
+    if (title) laoLine(title);
 
     card.querySelectorAll(".message p").forEach(p => {
-      if (p.classList.contains("lao")) {
-        if (laoVoice) lines.push({ text: p.textContent, lang: "lo-LA", voice: laoVoice });
-        return;
-      }
+      if (p.classList.contains("lao")) { laoLine(p); return; }
       const copy = p.cloneNode(true);
       copy.querySelectorAll(".name").forEach(n => {
         const typed = n.textContent.replace(/ /g, " ").trim();
@@ -458,25 +476,42 @@ document.querySelectorAll(".card").forEach(card => {
     return lines;
   }
 
+  // 한 줄씩 차례로: 라오어는 소리 파일, 나머지는 브라우저 음성
   function speak(card, done) {
-    if (!synth) { done(); return; }
     let finished = false;
     const finish = () => { if (!finished) { finished = true; clearTimeout(guard); done(); } };
-    const guard = setTimeout(finish, 40000);   // 음성이 멈춰 버려도 다음으로 넘어가게
+    const guard = setTimeout(finish, 45000);   // 소리가 멈춰 버려도 다음으로 넘어가게
 
-    synth.cancel();
+    if (synth) synth.cancel();
     const lines = greetingLines(card);
-    if (!lines.length) { finish(); return; }
-    lines.forEach((line, i) => {
+
+    function next(i) {
+      if (finished) return;
+      if (i >= lines.length) { finish(); return; }
+      const line = lines[i];
+      let moved = false;
+      const go = () => { if (!moved) { moved = true; setTimeout(() => next(i + 1), 250); } };
+
+      if (line.audio) {
+        const a = line.audio;
+        a.currentTime = 0;
+        a.onended = go;
+        a.onerror = go;
+        const p = a.play();
+        if (p && p.catch) p.catch(go);           // 틀 수 없으면 건너뛴다
+        return;
+      }
+      if (!synth) { go(); return; }
       const u = new SpeechSynthesisUtterance(line.text);
       u.lang = line.lang;
       if (line.voice) u.voice = line.voice;
       u.rate = 0.9;     // 아이들이 알아듣기 쉽게 조금 천천히
       u.pitch = 1.1;
-      if (i === lines.length - 1) u.onend = finish;
-      u.onerror = finish;
+      u.onend = go;
+      u.onerror = go;
       synth.speak(u);
-    });
+    }
+    next(0);
   }
 
   // ---- 누르면: 방울 소리 → 인사말 → 징글벨 ----
@@ -484,7 +519,8 @@ document.querySelectorAll(".card").forEach(card => {
   function play(card) {
     if (busy) return;                      // 이미 소리가 나는 중이면 겹치지 않게
     busy = true;
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    unlockAudio();
+    ctx = ctx ||new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") ctx.resume();
     card.classList.add("playing");
 

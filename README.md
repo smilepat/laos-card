@@ -10,5 +10,7 @@
 
 ## 알아 둘 점
 - 글꼴은 Google Fonts 에서 불러오므로 인터넷이 필요하다.
-- 라오어 음성이 없는 기기에서는 라오어 인사는 읽지 않고 넘어간다.
+- 라오어 인사는 기기 음성 대신 `audio/*.mp3` 를 튼다. Microsoft 라오어 음성(lo-LA-KeomanyNeural, 속도 -15%)으로 `edge-tts` 를 써서 만들었고, 원문은 `audio/src/*.txt` 에 있다.
+  다시 만들기: `python -m edge_tts --voice lo-LA-KeomanyNeural --rate=-15% --file audio/src/lo-merry.txt --write-media audio/lo-merry.mp3`
+- 한국어·영어 인사는 기기에 있는 브라우저 음성으로 읽으므로 기기마다 목소리가 다르다.
 - 라오어 철자는 인쇄 전에 현지 분께 확인받는다.

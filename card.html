@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라오스 친구에게 보내는 성탄 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+Lao:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #b8322a;
+    --green: #2f6b4f;
+    --gold: #d9a441;
+    --cream: #fffaf0;
+    --ink: #2b2620;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 16px 64px;
+    background: #efe7da;
+    color: var(--ink);
+    font-family: "Gowun Dodum", "Nunito", sans-serif;
+  }
+  .toolbar {
+    max-width: 760px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+  .toolbar p { margin: 0; color: #5a5148; }
+  .toolbar button {
+    font: inherit;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--green);
+    color: #fff;
+    cursor: pointer;
+  }
+  .toolbar button:hover { background: #24563f; }
+
+  .card {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto 32px;
+    padding: 44px 64px 48px;
+    background: var(--cream);
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(60, 40, 20, .15);
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .ribbon {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 10px;
+    background: repeating-linear-gradient(90deg, var(--red) 0 24px, var(--green) 24px 48px);
+  }
+
+  /* 산타 썰매: 카드 위쪽을 날아가는 그림 */
+  .sleigh {
+    display: block;
+    width: 300px;
+    max-width: 80%;
+    height: auto;
+    margin: 0 auto 4px;
+    transform: rotate(-6deg);
+    animation: fly 3s ease-in-out infinite;
+  }
+  @keyframes fly {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50%      { transform: rotate(-4deg) translateY(-6px); }
+  }
+
+  .lao {
+    font-family: "Noto Sans Lao", sans-serif;
+    text-align: center;
+    color: var(--red);
+    font-size: 34px;
+    font-weight: 700;
+    margin: 4px 0 2px;
+  }
+  .lao-sub {
+    text-align: center;
+    color: var(--green);
+    font-size: 15px;
+    margin: 0 0 18px;
+  }
+
+  /* 작은 트리: 오른쪽 아래 장식 */
+  .tree {
+    position: absolute;
+    right: 34px;
+    bottom: 30px;
+    width: 78px;
+    height: auto;
+    opacity: .95;
+  }
+
+  .message {
+    font-size: 21px;
+    line-height: 1.85;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .message p { margin: 0 0 6px; }
+  .to { color: var(--green); font-weight: 700; }
+  .from { text-align: right; margin-top: 20px !important; color: var(--red); }
+  .name {
+    display: inline-block;
+    min-width: 90px;
+    padding: 0 6px;
+    border-bottom: 2px dashed var(--gold);
+    outline: none;
+  }
+  .name:focus { background: #fff3d6; }
+  .en .message { font-family: "Nunito", sans-serif; font-size: 22px; }
+  .stars {
+    position: absolute;
+    font-size: 20px;
+    color: var(--gold);
+    opacity: .8;
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 40px 28px 110px; }
+    .message { font-size: 18px; }
+    .lao { font-size: 26px; }
+    .tree { width: 60px; }
+  }
+
+  /* 눈 내리는 효과 */
+  .snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -24px;
+    color: #a9c6de;
+    line-height: 1;
+    text-shadow: 0 0 3px rgba(120, 160, 200, .35);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .flake.dot {
+    border-radius: 50%;
+    background: #bcd3e6;
+  }
+  @keyframes fall {
+    0%   { top: -24px; transform: translateX(0) rotate(0deg); }
+    50%  { transform: translateX(var(--drift)) rotate(180deg); }
+    100% { top: 100%; transform: translateX(0) rotate(360deg); }
+  }
+
+  /* 소리 */
+  .card { cursor: pointer; }
+  .name { cursor: text; }
+  .hint {
+    position: absolute;
+    left: 34px;
+    top: 24px;
+    font-size: 14px;
+    color: #7a6a58;
+    background: #fff3d6;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .card.playing .sleigh { animation: dash 0.5s ease-in-out infinite; }
+  @keyframes dash {
+    0%, 100% { transform: rotate(-6deg) translate(0, 0); }
+    50%      { transform: rotate(-3deg) translate(8px, -8px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card.playing .sleigh { animation: none; }
+    .snow { display: none; }
+    .sleigh { animation: none; }
+  }
+
+  @media print {
+    @page { size: A5 landscape; margin: 0; }
+    body { background: #fff; padding: 0; }
+    .toolbar, .hint, .snow { display: none; }
+    .card {
+      box-shadow: none;
+      margin: 0;
+      max-width: none;
+      width: 210mm;
+      height: 148mm;
+      border-radius: 0;
+      page-break-after: always;
+      break-after: page;
+      padding: 9mm 22mm 8mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sleigh { width: 190px; animation: none; margin-bottom: 0; }
+    .lao { font-size: 24px; margin: 0; }
+    .lao-sub { font-size: 12px; margin-bottom: 6px; }
+    .message { font-size: 14.5px; line-height: 1.55; max-width: 470px; }
+    .en .message { font-size: 16px; line-height: 1.65; }
+    .message p { margin-bottom: 2px; }
+    .from { margin-top: 8px !important; }
+    .tree { width: 60px; right: 26px; bottom: 22px; }
+    .name { border-bottom-style: solid; }
+    .name:focus { background: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 그림 정의: 산타 썰매, 트리 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sleigh" viewBox="0 0 280 100">
+      <!-- 반짝이는 자취 -->
+      <g fill="#d9a441">
+        <circle cx="10" cy="76" r="2"/>
+        <circle cx="24" cy="70" r="2.5"/>
+        <circle cx="38" cy="78" r="2"/>
+        <path d="M30 58 l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0z"/>
+      </g>
+      <!-- 선물 자루 -->
+      <circle cx="78" cy="42" r="15" fill="#8a5a3a"/>
+      <path d="M70 28 q8 -8 16 0" stroke="#6b4226" stroke-width="3" fill="none"/>
+      <!-- 산타 -->
+      <ellipse cx="108" cy="44" rx="13" ry="14" fill="#b8322a"/>
+      <circle cx="110" cy="25" r="8" fill="#f3c9a5"/>
+      <path d="M101 27 q9 16 18 0 q-2 6 -9 7 q-7 -1 -9 -7z" fill="#ffffff"/>
+      <polygon points="101,21 120,21 113,5" fill="#b8322a"/>
+      <rect x="100" y="19" width="21" height="5" rx="2.5" fill="#ffffff"/>
+      <circle cx="113" cy="5" r="3.2" fill="#ffffff"/>
+      <circle cx="112" cy="25" r="1.1" fill="#2b2620"/>
+      <!-- 썰매 -->
+      <path d="M58 48 h74 q8 0 9 -10 l1 -8 h10 v20 q0 22 -24 22 h-58 q-12 0 -14 -12z" fill="#c43c30"/>
+      <path d="M62 56 h80" stroke="#d9a441" stroke-width="3"/>
+      <path d="M70 72 v9 M118 72 v9" stroke="#d9a441" stroke-width="3"/>
+      <path d="M48 81 h92 q16 0 20 -12" stroke="#d9a441" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- 고삐 -->
+      <path d="M120 40 Q160 30 222 44" stroke="#5a3a22" stroke-width="2" fill="none"/>
+      <!-- 순록 -->
+      <ellipse cx="212" cy="52" rx="24" ry="11" fill="#8b5a33"/>
+      <path d="M228 46 l8 -10" stroke="#8b5a33" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="240" cy="32" rx="10" ry="7.5" fill="#8b5a33"/>
+      <path d="M236 25 l-4 -12 M233 17 l-6 -3 M243 25 l3 -12 M245 17 l6 -4"
+            stroke="#6b4226" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="250" cy="33" r="3.4" fill="#e23b2e"/>
+      <circle cx="241" cy="30" r="1.4" fill="#2b2620"/>
+      <path d="M197 60 l-8 16 M206 62 l-2 18 M222 62 l6 15 M230 58 l10 13"
+            stroke="#6b4226" stroke-width="4" stroke-linecap="round"/>
+      <path d="M189 48 l-6 -4" stroke="#8b5a33" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="226" cy="44" r="2.4" fill="#d9a441"/>
+    </symbol>
+
+    <symbol id="tree" viewBox="0 0 120 130">
+      <polygon points="60,6 64,16 75,16 66,22 70,33 60,26 50,33 54,22 45,16 56,16" fill="#d9a441"/>
+      <polygon points="60,28 92,70 28,70" fill="#2f6b4f"/>
+      <polygon points="60,50 102,100 18,100" fill="#2f6b4f"/>
+      <rect x="52" y="100" width="16" height="20" fill="#7a4b2a"/>
+      <circle cx="50" cy="62" r="4" fill="#b8322a"/>
+      <circle cx="72" cy="58" r="4" fill="#d9a441"/>
+      <circle cx="44" cy="88" r="4" fill="#d9a441"/>
+      <circle cx="66" cy="82" r="4" fill="#b8322a"/>
+      <circle cx="84" cy="92" r="4" fill="#b8322a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="toolbar">
+  <p>밑줄 친 칸을 눌러 이름을 적은 뒤 인쇄하세요. (A5 가로 두 장)</p>
+  <button type="button" onclick="window.print()">인쇄하기</button>
+</div>
+
+<!-- 1장: 한국어 + 라오어 인사 -->
+<section class="card">
+  <div class="ribbon"></div>
+  <span class="hint">🔔 카드를 누르면 인사말이 나와요</span>
+  <span class="stars" style="top:70px;right:60px">✧</span>
+  <span class="stars" style="bottom:50px;left:70px">✧</span>
+
+  <svg class="sleigh" viewBox="0 0 280 100" role="img" aria-label="순록이 끄는 산타 썰매"><use href="#sleigh"/></svg>
+
+  <p class="lao" lang="lo">ສຸກສັນວັນຄຣິສມາດ</p>
+  <p class="lao-sub">메리 크리스마스!</p>
+
+  <div class="message">
+    <p class="to">사랑하는 <span class="name" contenteditable="true">&nbsp;</span>에게,</p>
+    <p>성탄절을 축하해!</p>
+    <p>멀리 한국에서 너를 생각하며 이 카드를 써.</p>
+    <p>너는 아주 소중하고 특별한 사람이야.</p>
+    <p>친구들과 웃고, 배우고, 꿈을 키우는 날들이 되길 바랄게.</p>
+    <p>새해에도 늘 건강하고 행복하렴.</p>
+    <p class="lao" lang="lo" style="font-size:22px;margin:12px 0 0">ສະບາຍດີປີໃໝ່</p>
+    <p class="lao-sub" style="margin:0">새해 복 많이 받아!</p>
+    <p class="from">언제나 너를 응원하는 <span class="name" contenteditable="true">&nbsp;</span> 가</p>
+  </div>
+
+  <svg class="tree" viewBox="0 0 120 130" aria-hidden="true"><use href="#tree"/></svg>
+</section>
+
+<!-- 2장: 영어 -->
+<section class="card en">
+  <div class="ribbon"></div>
+  <span class="hint">🔔 Tap to hear the greeting!</span>
+  <span class="stars" style="top:40px;right:48px">✦</span>
+  <span class="stars" style="bottom:56px;left:70px">✧</span>
+
+  <svg class="sleigh" viewBox="0 0 280 100" role="img" aria-label="Santa's sleigh pulled by a reindeer"><use href="#sleigh"/></svg>
+
+  <p class="lao" lang="lo">ສຸກສັນວັນຄຣິສມາດ</p>
+  <p class="lao-sub" style="font-family:Nunito,sans-serif">Merry Christmas!</p>
+
+  <div class="message" lang="en">
+    <p class="to">Dear <span class="name" contenteditable="true">&nbsp;</span>,</p>
+    <p>Merry Christmas!</p>
+    <p>You are special and loved.</p>
+    <p>I hope your days are full of smiles and joy.</p>
+    <p>Stay happy and healthy in the New Year!</p>
+    <p class="from">Your friend from Korea, <span class="name" contenteditable="true">&nbsp;</span></p>
+  </div>
+
+  <svg class="tree" viewBox="0 0 120 130" aria-hidden="true"><use href="#tree"/></svg>
+</section>
+
+<script>
+// 카드마다 눈송이를 뿌린다 (그림 위로 지나가지만 누르기에는 방해하지 않음)
+document.querySelectorAll(".card").forEach(card => {
+  const snow = document.createElement("div");
+  snow.className = "snow";
+  snow.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 34; i++) {
+    const f = document.createElement("span");
+    f.className = "flake";
+    const size = 6 + Math.random() * 12;
+    if (Math.random() < 0.45) {
+      f.textContent = "❄";
+      f.style.fontSize = size + "px";
+    } else {
+      f.classList.add("dot");
+      f.style.width = f.style.height = (size / 2.2) + "px";
+    }
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+    f.style.setProperty("--drift", (Math.random() * 40 - 20) + "px");
+    f.style.animationDuration = (7 + Math.random() * 8) + "s";
+    f.style.animationDelay = (-Math.random() * 15) + "s"; // 처음부터 화면 곳곳에 눈이 있도록
+    snow.appendChild(f);
+  }
+  card.appendChild(snow);
+});
+
+// 카드를 누르면 썰매 방울 소리 → 인사말 읽기 → 징글벨 가락 (소리 파일 없이 브라우저가 직접 만든다)
+(function () {
+  let ctx = null;
+
+  function bell(time, freq, length, volume) {
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc2.type = "triangle";
+    osc.frequency.value = freq;
+    osc2.frequency.value = freq * 2;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume, time + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    osc.connect(gain);
+    osc2.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(time);
+    osc2.start(time);
+    osc.stop(time + length + 0.05);
+    osc2.stop(time + length + 0.05);
+  }
+
+  function sleighBells(start, seconds) {
+    for (let t = 0; t < seconds; t += 0.12) {
+      bell(start + t, 2600 + Math.random() * 1400, 0.12, 0.03);
+    }
+  }
+
+  // 징글벨 후렴 (C5=523, D5=587, E5=659, F5=698, G5=784), [음, 박]
+  const E = 659.25, F = 698.46, G = 783.99, C = 523.25, D = 587.33;
+  const tune = [
+    [E,1],[E,1],[E,2], [E,1],[E,1],[E,2],
+    [E,1],[G,1],[C,1.5],[D,0.5],[E,4],
+    [F,1],[F,1],[F,1.5],[F,0.5], [F,1],[E,1],[E,1],[E,0.5],[E,0.5],
+    [E,1],[D,1],[D,1],[E,1], [D,2],[G,2]
+  ];
+  const beat = 0.24;
+
+  // 징글벨 가락을 틀고, 끝나는 데 걸리는 시간(초)을 돌려준다
+  function playMusic() {
+    const now = ctx.currentTime;
+    let t = now + 0.05;
+    for (const [freq, beats] of tune) {
+      bell(t, freq, Math.max(beats * beat, 0.35), 0.18);
+      t += beats * beat;
+    }
+    sleighBells(now, t - now);
+    return t - now;
+  }
+
+  // ---- 인사말 읽어 주기 (브라우저 음성) ----
+  const synth = window.speechSynthesis;
+  let voices = [];
+  function loadVoices() { voices = synth ? synth.getVoices() : []; }
+  if (synth) {
+    loadVoices();
+    synth.addEventListener("voiceschanged", loadVoices);
+  }
+  function findVoice(lang) {
+    return voices.find(v => v.lang.toLowerCase().replace("_", "-").startsWith(lang));
+  }
+
+  // 카드에 적힌 글을 읽을 순서대로 모은다. 이름 칸이 비어 있으면 알맞은 말로 채운다.
+  function greetingLines(card) {
+    const isEn = card.classList.contains("en");
+    const lines = [];
+    const laoVoice = findVoice("lo");   // 라오어 음성이 있는 컴퓨터에서만 라오어도 읽는다
+
+    const title = card.querySelector(":scope > .lao");
+    if (laoVoice && title) lines.push({ text: title.textContent, lang: "lo-LA", voice: laoVoice });
+
+    card.querySelectorAll(".message p").forEach(p => {
+      if (p.classList.contains("lao")) {
+        if (laoVoice) lines.push({ text: p.textContent, lang: "lo-LA", voice: laoVoice });
+        return;
+      }
+      const copy = p.cloneNode(true);
+      copy.querySelectorAll(".name").forEach(n => {
+        const typed = n.textContent.replace(/ /g, " ").trim();
+        const inFrom = !!n.closest(".from");
+        n.textContent = typed || (isEn ? (inFrom ? "" : "friend") : "친구");
+      });
+      const text = copy.textContent.replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/,\s*$/, ".").trim();
+      if (text) lines.push(isEn
+        ? { text, lang: "en-US", voice: findVoice("en") }
+        : { text, lang: "ko-KR", voice: findVoice("ko") });
+    });
+    return lines;
+  }
+
+  function speak(card, done) {
+    if (!synth) { done(); return; }
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; clearTimeout(guard); done(); } };
+    const guard = setTimeout(finish, 40000);   // 음성이 멈춰 버려도 다음으로 넘어가게
+
+    synth.cancel();
+    const lines = greetingLines(card);
+    if (!lines.length) { finish(); return; }
+    lines.forEach((line, i) => {
+      const u = new SpeechSynthesisUtterance(line.text);
+      u.lang = line.lang;
+      if (line.voice) u.voice = line.voice;
+      u.rate = 0.9;     // 아이들이 알아듣기 쉽게 조금 천천히
+      u.pitch = 1.1;
+      if (i === lines.length - 1) u.onend = finish;
+      u.onerror = finish;
+      synth.speak(u);
+    });
+  }
+
+  // ---- 누르면: 방울 소리 → 인사말 → 징글벨 ----
+  let busy = false;
+  function play(card) {
+    if (busy) return;                      // 이미 소리가 나는 중이면 겹치지 않게
+    busy = true;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    card.classList.add("playing");
+
+    sleighBells(ctx.currentTime, 1.2);     // 썰매 방울로 시작
+    setTimeout(() => {
+      speak(card, () => {
+        const seconds = playMusic();
+        setTimeout(() => {
+          card.classList.remove("playing");
+          busy = false;
+        }, seconds * 1000);
+      });
+    }, 900);
+  }
+
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", e => {
+      if (e.target.closest(".name")) return; // 이름 칸을 누를 때는 소리 안 냄
+      play(card);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
